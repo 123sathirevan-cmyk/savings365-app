@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<title>365 நாள் சேமிப்பு சேலஞ்ச்</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fffaf0;--fg:#2b2418;--card:#fff;--line:#e0d5bb;--acc:#1f7a4d;--accfg:#fff;--mut:#7a6e58;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14120e;--fg:#f3ead8;--card:#1f1b14;--line:#3a3325;--acc:#3fbf82;--accfg:#08140d;--mut:#a79c85}}
+:root[data-theme="dark"]{--bg:#14120e;--fg:#f3ead8;--card:#1f1b14;--line:#3a3325;--acc:#3fbf82;--accfg:#08140d;--mut:#a79c85}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Tamil",sans-serif;padding:16px}
+h1{font-size:1.25rem;margin:0 0 12px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.big{font-size:1.8rem;font-weight:700;color:var(--acc)}
+.mut{color:var(--mut);font-size:.9rem;margin-top:4px}
+.bar{height:8px;background:var(--line);border-radius:99px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.grid button{padding:12px 0;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer}
+.grid button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.reset{margin-top:18px;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-size:.95rem}
+</style>
+</head>
+<body>
+<h1>365 நாள் சேமிப்பு சேலஞ்ச்</h1>
+<div class="sum">
+  <div class="big" id="amt">₹0</div>
+  <div class="mut" id="meta"></div>
+  <div class="bar"><i id="fill"></i></div>
+</div>
+<div class="grid" id="grid"></div>
+<button class="reset" id="reset">மீண்டும் தொடங்கு</button>
+<script>
+var KEY="c365",TOTAL=66795,done={};
+try{(JSON.parse(localStorage.getItem(KEY))||[]).forEach(function(n){done[n]=1})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.keys(done).map(Number)))}catch(e){}}
+function fmt(n){return "₹"+n.toLocaleString("en-IN")}
+function update(){
+  var d=Object.keys(done).map(Number),s=d.reduce(function(a,b){return a+b},0);
+  document.getElementById("amt").textContent=fmt(s);
+  document.getElementById("meta").textContent=d.length+" / 365 நாட்கள் முடிந்தது · மொத்த இலக்கு "+fmt(TOTAL);
+  document.getElementById("fill").style.width=(s/TOTAL*100)+"%";
+}
+var g=document.getElementById("grid");
+for(var i=1;i<=365;i++){
+  var b=document.createElement("button");
+  b.textContent=i;b.dataset.n=i;
+  if(done[i])b.className="on";
+  g.appendChild(b);
+}
+g.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var n=b.dataset.n;
+  if(done[n]){delete done[n];b.className=""}else{done[n]=1;b.className="on"}
+  save();update();
+});
+var r=document.getElementById("reset"),t;
+r.addEventListener("click",function(){
+  if(r.dataset.sure){
+    done={};save();update();
+    g.querySelectorAll("button").forEach(function(x){x.className=""});
+    r.dataset.sure="";r.textContent="மீண்டும் தொடங்கு";clearTimeout(t);
+  }else{
+    r.dataset.sure="1";r.textContent="உறுதியா? எல்லாம் அழிந்துவிடும் — மீண்டும் தட்டுங்கள்";
+    t=setTimeout(function(){r.dataset.sure="";r.textContent="மீண்டும் தொடங்கு"},4000);
+  }
+});
+update();
+</script>
+</body>
+</html>
